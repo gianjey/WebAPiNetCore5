@@ -28,7 +28,11 @@ namespace WebApiNetCore5.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<Movie>> GetMovie(int id)
         {
-            return await _movieRepository.Get(id);
+            var movie = await _movieRepository.Get(id);
+            if (movie == null)
+                return NotFound();
+
+            return movie;
         }
 
         // PUT: api/Movies/5
@@ -40,6 +44,9 @@ namespace WebApiNetCore5.Controllers
             {
                 return BadRequest();
             }
+
+            if (!await _movieRepository.Exists(id))
+                return NotFound();
 
             await _movieRepository.Update(movie);
 

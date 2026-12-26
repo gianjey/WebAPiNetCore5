@@ -39,6 +39,11 @@ namespace WebApiNetCore5.Repositories
             return await _context.Movies.FindAsync(id);
         }
 
+        public async Task<bool> Exists(int id)
+        {
+            return await _context.Movies.AnyAsync(m => m.Id == id);
+        }
+
         public async Task Update(Movie movie)
         {
             _context.Entry(movie).State = EntityState.Modified;

@@ -20,9 +20,9 @@ L'accesso ai dati passa per un repository (`IMovieRepository`), così il control
 | Metodo | Indirizzo | Cosa fa | Risposta |
 | --- | --- | --- | --- |
 | GET | `/api/Movies` | Elenco dei film | 200 con l'elenco |
-| GET | `/api/Movies/{id}` | Un film | 200 con il film |
-| POST | `/api/Movies` | Inserisce un film | 201 con il film e l'intestazione `Location` |
-| PUT | `/api/Movies/{id}` | Modifica un film | 204; 400 se l'`id` dell'indirizzo è diverso da quello del film |
+| GET | `/api/Movies/{id}` | Un film | 200 con il film; 404 se non esiste |
+| POST | `/api/Movies` | Inserisce un film | 201 con il film e l'intestazione `Location`; 400 se i dati non sono validi |
+| PUT | `/api/Movies/{id}` | Modifica un film | 204; 400 se i dati non sono validi o se l'`id` dell'indirizzo è diverso da quello del film; 404 se non esiste |
 | DELETE | `/api/Movies/{id}` | Cancella un film | 204; 404 se non esiste |
 
 Un film ha questa forma:
@@ -38,6 +38,8 @@ Un film ha questa forma:
 ```
 
 Nell'inserimento `id` si omette: lo assegna il database.
+
+`name`, `genre` e `duration` sono obbligatori e lunghi al massimo 255 caratteri. `releaseDate` deve essere compresa tra il 1900-01-01 e il 2079-06-06, i limiti della colonna `SMALLDATETIME`. Quando un dato non è valido la risposta 400 elenca i campi sbagliati.
 
 ## Avvio
 
@@ -85,16 +87,8 @@ L'API risponde su `https://localhost:5001` e `http://localhost:5000`. La pagina 
 | `DbProject/` | Progetto di database con la tabella `Movie` |
 | `VersionWithoutRepository.7z` | Versione precedente, senza il repository |
 
-## Limiti noti
-
-Trovati provando l'API:
-
-- **Un film inesistente dà 204 e non 404**: `GET /api/Movies/999` risponde senza contenuto.
-- **Modificare un film inesistente dà 500**: `PUT /api/Movies/999` non controlla che il film esista.
-- **I dati non sono validati**: un inserimento senza `name` arriva fino al database, che lo rifiuta, e la risposta è 500 invece di 400.
-
 ## Prove
 
-Il 26 dicembre 2026 una copia del progetto è stata compilata con l'SDK .NET 10 ed eseguita sul runtime .NET 10 con `DOTNET_ROLL_FORWARD=LatestMajor`, su SQL Server 2019 LocalDB con la tabella creata da `Movie.sql`. Tutte le operazioni della tabella hanno dato le risposte indicate; i tre limiti elencati sono stati osservati in quella prova.
+Il 26 dicembre 2026 una copia del progetto è stata compilata con l'SDK .NET 10 ed eseguita sul runtime .NET 10 con `DOTNET_ROLL_FORWARD=LatestMajor`, su SQL Server 2019 LocalDB con la tabella creata da `Movie.sql`. Tutte le risposte della tabella sono state verificate, comprese quelle per film inesistenti e dati non validi (campo mancante, nome di 256 caratteri, data mancante).
 
 Non provati: l'esecuzione sul runtime .NET 5, il progetto `DbProject`, il contenuto di `VersionWithoutRepository.7z`.
