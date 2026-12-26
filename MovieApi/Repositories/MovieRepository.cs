@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using WebApiNetCore5.Models;
 
 namespace WebApiNetCore5.Repositories
@@ -25,16 +23,19 @@ namespace WebApiNetCore5.Repositories
         public async Task Delete(int id)
         {
             var movieToDelete = await _context.Movies.FindAsync(id);
+            if (movieToDelete == null)
+                return;
+
             _context.Movies.Remove(movieToDelete);
             await _context.SaveChangesAsync();
         }
 
         public async Task<IEnumerable<Movie>> Get()
         {
-            return await _context.Movies.ToListAsync();
+            return await _context.Movies.AsNoTracking().ToListAsync();
         }
 
-        public async Task<Movie> Get(int id)
+        public async Task<Movie?> Get(int id)
         {
             return await _context.Movies.FindAsync(id);
         }

@@ -1,6 +1,6 @@
 # Gianjey.WebAPiNetCore5
 
-Esempio di Web API in ASP.NET Core 5 che gestisce un archivio di film su SQL Server: elenco, lettura, inserimento, modifica e cancellazione.
+Esempio di Web API in ASP.NET Core su .NET 10 che gestisce un archivio di film su SQL Server: elenco, lettura, inserimento, modifica e cancellazione.
 
 L'accesso ai dati passa per un repository (`IMovieRepository`), così il controller non dipende da Entity Framework.
 
@@ -12,8 +12,8 @@ L'accesso ai dati passa per un repository (`IMovieRepository`), così il control
 
 - `MoviesController` riceve le richieste su `/api/Movies` e decide il codice di risposta.
 - `MovieRepository` legge e scrive i film; il controller lo riceve come `IMovieRepository`.
-- `MoviesDbContext` è il contesto di Entity Framework Core 5 e associa la classe `Movie` alla tabella `Movie`.
-- `Startup.cs` registra repository, contesto e Swagger.
+- `MoviesDbContext` è il contesto di Entity Framework Core 10 e associa la classe `Movie` alla tabella `Movie`.
+- `Program.cs` registra repository, contesto e Swagger e avvia l'applicazione.
 
 ## Le operazioni
 
@@ -43,7 +43,7 @@ Nell'inserimento `id` si omette: lo assegna il database.
 
 ## Avvio
 
-Servono l'SDK .NET (il progetto è per .NET 5) e SQL Server, anche LocalDB o Express.
+Servono l'SDK .NET 10 e SQL Server, anche LocalDB o Express.
 
 ### 1. Database
 
@@ -58,11 +58,13 @@ In alternativa si può pubblicare il progetto di database `DbProject` da Visual 
 
 ### 2. Stringa di connessione
 
-In `MovieApi/appsettings.json` la stringa `MoviesDbConnectionString` punta al server di chi ha scritto il progetto. Va sostituita con il proprio, ad esempio:
+In `MovieApi/appsettings.json` la stringa `MoviesDbConnectionString` punta a LocalDB:
 
 ```json
 "MoviesDbConnectionString": "Server=(localdb)\\MSSQLLocalDB;Database=MoviesDb;Trusted_Connection=True;MultipleActiveResultSets=true"
 ```
+
+Per un altro server basta cambiare `Server=`.
 
 ### 3. Esecuzione
 
@@ -73,7 +75,7 @@ dotnet run
 
 L'API risponde su `https://localhost:5001` e `http://localhost:5000`. La pagina Swagger, attiva solo nell'ambiente `Development`, è su `/swagger`.
 
-.NET 5 non è più supportato. Se sul computer non c'è il suo runtime, si può eseguire su una versione più recente impostando la variabile d'ambiente `DOTNET_ROLL_FORWARD=LatestMajor`, oppure cambiare `TargetFramework` nel file `.csproj`.
+Il progetto e il repository conservano il nome originale `WebApiNetCore5`, di quando erano scritti per .NET 5.
 
 ## Struttura
 
@@ -83,12 +85,12 @@ L'API risponde su `https://localhost:5001` e `http://localhost:5000`. La pagina 
 | `MovieApi/Models/Movie.cs` | Il film |
 | `MovieApi/Models/MoviesDbContext.cs` | Contesto di Entity Framework |
 | `MovieApi/Repositories/` | `IMovieRepository` e `MovieRepository` |
-| `MovieApi/Startup.cs` | Servizi e Swagger |
+| `MovieApi/Program.cs` | Servizi, Swagger e avvio |
 | `DbProject/` | Progetto di database con la tabella `Movie` |
 | `VersionWithoutRepository.7z` | Versione precedente, senza il repository |
 
 ## Prove
 
-Il 26 dicembre 2026 una copia del progetto è stata compilata con l'SDK .NET 10 ed eseguita sul runtime .NET 10 con `DOTNET_ROLL_FORWARD=LatestMajor`, su SQL Server 2019 LocalDB con la tabella creata da `Movie.sql`. Tutte le risposte della tabella sono state verificate, comprese quelle per film inesistenti e dati non validi (campo mancante, nome di 256 caratteri, data mancante).
+Il 26 dicembre 2026 il progetto è stato compilato con l'SDK .NET 10 ed eseguito su SQL Server 2019 LocalDB con la tabella creata da `Movie.sql`. Tutte le risposte della tabella sono state verificate, comprese quelle per film inesistenti e dati non validi (campo mancante, nome di 256 caratteri, data mancante, fuori intervallo o scritta male), insieme alla pagina Swagger.
 
-Non provati: l'esecuzione sul runtime .NET 5, il progetto `DbProject`, il contenuto di `VersionWithoutRepository.7z`.
+Non provati: il progetto `DbProject`, il contenuto di `VersionWithoutRepository.7z`, l'indirizzo HTTPS.
