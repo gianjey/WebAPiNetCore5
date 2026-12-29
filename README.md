@@ -1,31 +1,35 @@
 # Gianjey.WebAPiNetCore5
 
-Esempio di Web API in ASP.NET Core su .NET 10 che gestisce un archivio di film su SQL Server: elenco, lettura, inserimento, modifica e cancellazione.
+**English** | [Italiano](README.it.md)
 
-L'accesso ai dati passa per un repository (`IMovieRepository`), così il controller non dipende da Entity Framework.
+A sample Web API in ASP.NET Core on .NET 10 that manages an archive of movies on SQL Server: list, read, insert, update and delete.
 
-![Pagina Swagger con le cinque operazioni](docs/img/swagger.png)
+Data access goes through a repository (`IMovieRepository`), so the controller does not depend on Entity Framework.
 
-## Come funziona
+![Swagger page with the five operations](docs/img/swagger.png)
 
-![I livelli attraversati da una richiesta](docs/img/schema.png)
+## How it works
 
-- `MoviesController` riceve le richieste su `/api/Movies` e decide il codice di risposta.
-- `MovieRepository` legge e scrive i film; il controller lo riceve come `IMovieRepository`.
-- `MoviesDbContext` è il contesto di Entity Framework Core 10 e associa la classe `Movie` alla tabella `Movie`.
-- `Program.cs` registra repository, contesto e Swagger e avvia l'applicazione.
+![The layers a request goes through](docs/img/schema.png)
 
-## Le operazioni
+- `MoviesController` receives the requests on `/api/Movies` and decides the response code.
+- `MovieRepository` reads and writes the movies; the controller receives it as `IMovieRepository`.
+- `MoviesDbContext` is the Entity Framework Core 10 context and maps the `Movie` class to the `Movie` table.
+- `Program.cs` registers repository, context and Swagger and starts the application.
 
-| Metodo | Indirizzo | Cosa fa | Risposta |
+The project references two NuGet packages: `Microsoft.EntityFrameworkCore.SqlServer` 10.0.16 and `Swashbuckle.AspNetCore` 11.0.1.
+
+## The operations
+
+| Method | Address | What it does | Response |
 | --- | --- | --- | --- |
-| GET | `/api/Movies` | Elenco dei film | 200 con l'elenco |
-| GET | `/api/Movies/{id}` | Un film | 200 con il film; 404 se non esiste |
-| POST | `/api/Movies` | Inserisce un film | 201 con il film e l'intestazione `Location`; 400 se i dati non sono validi |
-| PUT | `/api/Movies/{id}` | Modifica un film | 204; 400 se i dati non sono validi o se l'`id` dell'indirizzo è diverso da quello del film; 404 se non esiste |
-| DELETE | `/api/Movies/{id}` | Cancella un film | 204; 404 se non esiste |
+| GET | `/api/Movies` | List of movies | 200 with the list |
+| GET | `/api/Movies/{id}` | One movie | 200 with the movie; 404 if it does not exist |
+| POST | `/api/Movies` | Inserts a movie | 201 with the movie and the `Location` header; 400 if the data is not valid |
+| PUT | `/api/Movies/{id}` | Updates a movie | 204; 400 if the data is not valid or if the `id` in the address differs from the one of the movie; 404 if it does not exist |
+| DELETE | `/api/Movies/{id}` | Deletes a movie | 204; 404 if it does not exist |
 
-Un film ha questa forma:
+A movie has this form:
 
 ```json
 {
@@ -37,60 +41,67 @@ Un film ha questa forma:
 }
 ```
 
-Nell'inserimento `id` si omette: lo assegna il database.
+In the insert `id` is omitted: the database assigns it.
 
-`name`, `genre` e `duration` sono obbligatori e lunghi al massimo 255 caratteri. `releaseDate` deve essere compresa tra il 1900-01-01 e il 2079-06-06, i limiti della colonna `SMALLDATETIME`. Quando un dato non è valido la risposta 400 elenca i campi sbagliati.
+`name`, `genre` and `duration` are required and at most 255 characters long. `releaseDate` must be between 1900-01-01 and 2079-06-06, the limits of the `SMALLDATETIME` column. When a value is not valid, the 400 response lists the wrong fields.
 
-## Avvio
+## Getting started
 
-Servono l'SDK .NET 10 e SQL Server, anche LocalDB o Express.
+You need the .NET 10 SDK and SQL Server, LocalDB or Express included.
 
 ### 1. Database
 
-Creare un database `MoviesDb` e la tabella con lo script `DbProject/dbo/Tables/Movie.sql`:
+Create a `MoviesDb` database and the table with the script `DbProject/dbo/Tables/Movie.sql`:
 
 ```
 sqlcmd -S "(localdb)\MSSQLLocalDB" -Q "CREATE DATABASE MoviesDb"
 sqlcmd -S "(localdb)\MSSQLLocalDB" -d MoviesDb -i DbProject\dbo\Tables\Movie.sql
 ```
 
-In alternativa si può pubblicare il progetto di database `DbProject` da Visual Studio.
+Alternatively, publish the `DbProject` database project from Visual Studio.
 
-### 2. Stringa di connessione
+The `Movie` table has five columns: `Id` (`INT IDENTITY`, primary key), `Name`, `Genre` and `Duration` (`NVARCHAR(255)`) and `ReleaseDate` (`SMALLDATETIME`), all `NOT NULL`.
 
-In `MovieApi/appsettings.json` la stringa `MoviesDbConnectionString` punta a LocalDB:
+### 2. Connection string
+
+In `MovieApi/appsettings.json` the `MoviesDbConnectionString` string points to LocalDB:
 
 ```json
 "MoviesDbConnectionString": "Server=(localdb)\\MSSQLLocalDB;Database=MoviesDb;Trusted_Connection=True;MultipleActiveResultSets=true"
 ```
 
-Per un altro server basta cambiare `Server=`.
+For another server, change `Server=`.
 
-### 3. Esecuzione
+### 3. Run
 
 ```
 cd MovieApi
 dotnet run
 ```
 
-L'API risponde su `https://localhost:5001` e `http://localhost:5000`. La pagina Swagger, attiva solo nell'ambiente `Development`, è su `/swagger`.
+The API answers on `https://localhost:5001` and `http://localhost:5000`. The Swagger page, active only in the `Development` environment, is at `/swagger`.
 
-Il progetto e il repository conservano il nome originale `WebApiNetCore5`, di quando erano scritti per .NET 5.
+The project and the repository keep the original name `WebApiNetCore5`, from when they were written for .NET 5.
 
-## Struttura
+## Structure
 
-| Percorso | Contenuto |
+| Path | Content |
 | --- | --- |
-| `MovieApi/Controllers/MoviesController.cs` | Le cinque operazioni |
-| `MovieApi/Models/Movie.cs` | Il film |
-| `MovieApi/Models/MoviesDbContext.cs` | Contesto di Entity Framework |
-| `MovieApi/Repositories/` | `IMovieRepository` e `MovieRepository` |
-| `MovieApi/Program.cs` | Servizi, Swagger e avvio |
-| `DbProject/` | Progetto di database con la tabella `Movie` |
-| `VersionWithoutRepository.7z` | Versione precedente, senza il repository |
+| `MovieApi/Controllers/MoviesController.cs` | The five operations |
+| `MovieApi/Models/Movie.cs` | The movie, with its validation rules |
+| `MovieApi/Models/MoviesDbContext.cs` | Entity Framework context |
+| `MovieApi/Repositories/` | `IMovieRepository` and `MovieRepository` |
+| `MovieApi/Program.cs` | Services, Swagger and startup |
+| `MovieApi/appsettings.json`, `MovieApi/Properties/launchSettings.json` | Connection string; addresses and environment used at startup |
+| `MovieApi/WebApiNetCore5.csproj`, `MovieApi/WebApiNetCore5.sln` | Project for `net10.0` and Visual Studio solution, which also includes `DbProject` |
+| `DbProject/` | SQL Server database project (`DbProject.sqlproj`) with the `Movie` table |
+| `VersionWithoutRepository.7z` | Previous version, without the repository |
+| `docs/img/` | The two images of this page |
 
-## Prove
+## Tests
 
-Il 26 dicembre 2026 il progetto è stato compilato con l'SDK .NET 10 ed eseguito su SQL Server 2019 LocalDB con la tabella creata da `Movie.sql`. Tutte le risposte della tabella sono state verificate, comprese quelle per film inesistenti e dati non validi (campo mancante, nome di 256 caratteri, data mancante, fuori intervallo o scritta male), insieme alla pagina Swagger.
+On 26 December 2026 the project was compiled with the .NET 10 SDK and run on SQL Server 2019 LocalDB with the table created by `Movie.sql`. All the responses in the table were verified, including those for movies that do not exist and for invalid data (missing field, 256-character name, date missing, out of range or badly written), together with the Swagger page.
 
-Non provati: il progetto `DbProject`, il contenuto di `VersionWithoutRepository.7z`, l'indirizzo HTTPS.
+On 29 December 2026 `MovieApi/WebApiNetCore5.sln` was built with the MSBuild of Visual Studio 2026 (.NET SDK 11.0.101, target `net10.0`), on a copy of the repository: 0 errors, 0 warnings, for both the API and `DbProject`, which produces `DbProject.dacpac`. `dotnet build` on the solution compiles the API but stops on `DbProject`, which needs the SQL Server Data Tools of Visual Studio; `dotnet build WebApiNetCore5.csproj` works. On that day the API was not run and the database project was not published to a server.
+
+Not tested: publishing `DbProject` to a server, the content of `VersionWithoutRepository.7z`, the HTTPS address.
